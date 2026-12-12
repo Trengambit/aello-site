@@ -1,6 +1,6 @@
 // Everything the site shows, in one place. Compiled from aello's help, hooks, skills and status line; `version` is the released one. Update here, not in the pages.
 
-export const version = "0.3.36";
+export const version = "0.3.37";
 
 export const site = {
   name: "aello",

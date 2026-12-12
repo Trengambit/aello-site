@@ -1,6 +1,6 @@
 // Everything the site shows, in one place. Compiled from aello's help, hooks, skills and status line; `version` is the released one. Update here, not in the pages.
 
-export const version = "0.3.37";
+export const version = "0.3.38";
 
 export const site = {
   name: "aello",
@@ -70,6 +70,11 @@ export const groups: FeatureGroup[] = [
       {
         title: "Seeded memory",
         body: "A working-style note and a review-style note, only when the env has no memory yet. A working-style note the env never edited is brought up to date when the seed changes.",
+      },
+      {
+        title: "A moved project",
+        body: "Claude Code files memory and sessions under the project's path. After a project folder is moved, the next aello run there renames that folder to the new path, so the env keeps its memory and its sessions to resume.",
+        since: "0.3.38",
       },
       {
         title: "Seven hooks",

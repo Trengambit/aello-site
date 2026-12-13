@@ -33,9 +33,9 @@ export function SecHead({ title, note, big = false }: { title: string; note?: st
 // A bordered box whose title sits on its top border, as tmux draws pane titles.
 export function Pane({ title, current = false, children }: { title: string; current?: boolean; children: ReactNode }) {
   return (
-    <div className={`relative border bg-pane px-4 pt-5 pb-4 text-pane-foreground ${current ? "border-primary" : ""}`}>
+    <div className={`relative border bg-pane px-4 pt-5 pb-4 text-pane-foreground ${current ? "border-secondary" : ""}`}>
       <span
-        className={`absolute -top-2.5 left-3 bg-background px-1.5 font-mono text-[13px]/5 font-medium ${current ? "text-primary" : "text-muted-foreground"}`}
+        className={`absolute -top-2.5 left-3 bg-background px-1.5 font-mono text-[13px]/5 font-medium ${current ? "text-secondary-ink" : "text-muted-foreground"}`}
       >
         {title}
       </span>

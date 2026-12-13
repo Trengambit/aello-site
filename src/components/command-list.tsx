@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { commandGroups, commands } from "@/content/aello";
 
-// A usage line: flags in green, brackets and pipes muted, and a line break
+// A usage line: flags in orange, brackets and pipes muted, and a line break
 // allowed only after a pipe or between words, never inside a flag.
 function Usage({ text }: { text: string }) {
   return (
@@ -15,7 +15,7 @@ function Usage({ text }: { text: string }) {
           <span key={i} className="whitespace-nowrap">
             {t.split(/(--?[a-z][\w-]*|[[\]|])/).map((p, j) =>
               /^--?[a-z]/.test(p) ? (
-                <span key={j} className="text-primary">{p}</span>
+                <span key={j} className="text-secondary-ink">{p}</span>
               ) : p === "|" ? (
                 <Fragment key={j}>
                   <span className="text-muted-foreground">|</span>

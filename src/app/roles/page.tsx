@@ -36,7 +36,7 @@ export default function RolesPage() {
             id={r.name}
             className="group scroll-mt-18 border bg-card lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:border-0 lg:border-l"
           >
-            <h2 className="border-b px-3.5 py-2.5 text-base/6 font-semibold group-target:bg-primary group-target:text-primary-foreground">
+            <h2 className="border-b px-3.5 py-2.5 text-base/6 font-semibold group-target:bg-secondary group-target:text-secondary-foreground">
               {r.name}
             </h2>
             <dl className="m-0 lg:row-span-4 lg:grid lg:grid-rows-subgrid">

@@ -54,9 +54,9 @@ export default function Home() {
               </TmuxPane>
             </div>
             <div className="flex flex-wrap gap-x-1 bg-primary px-1 text-xs/[22px] text-primary-foreground">
-              <span className="bg-primary-foreground px-1.5 text-primary">0:project</span>
+              <span className="bg-secondary px-1.5 text-secondary-foreground">0:project</span>
               <span className="px-1.5">1:web</span>
-              <span className="bg-warning px-1.5 text-warning-foreground">2:api</span>
+              <span className="bg-primary-foreground px-1.5 text-primary">2:api</span>
             </div>
           </div>
           <p className="mt-2.5 max-w-[68ch] text-sm/[1.6] text-muted-foreground">
@@ -105,7 +105,7 @@ function TmuxPane({
   return (
     <div className="flex min-h-55 flex-col px-3 pb-2.5 not-first:border-t sm:not-first:border-t-0 sm:not-first:border-l">
       <div
-        className={`-mx-3 mb-2.5 border-b px-3 text-xs/6 ${active ? "border-primary text-primary" : "text-muted-foreground"}`}
+        className={`-mx-3 mb-2.5 border-b px-3 text-xs/6 ${active ? "border-secondary text-secondary-ink" : "text-muted-foreground"}`}
       >
         {name}
       </div>

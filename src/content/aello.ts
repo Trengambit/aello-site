@@ -1,6 +1,6 @@
 // Everything the site shows, in one place. Compiled from aello's help, hooks, skills and status line; `version` is the released one. Update here, not in the pages.
 
-export const version = "0.3.40";
+export const version = "0.3.41";
 
 export const site = {
   name: "aello",
@@ -116,7 +116,7 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Mirror",
-        body: "claude-internal/<name>/ holds skills (aello's four as this desk writes them, your own merged), memory and commands (merged, so another desk's notes survive, and a deletion takes deleting on each desk), persona, handoff note and blueprint.toml, which a launch writes only when it is missing and /sync keeps current. A launch and /sync both take what another desk changed before they write. The resume note crosses desks once: the one this desk wrote goes when another desk consumed it. A fresh clone seeds the env from it; aello pull pulls, creates the blueprints the mirrors describe and places them; aello restore adopts a pulled mirror into an existing env and takes the mirror's name casing.",
+        body: "claude-internal/<name>/ holds skills (aello's four as this desk writes them, your own merged), memory and commands (merged, so another desk's notes survive, and a deletion takes deleting on each desk), persona, handoff note and blueprint.toml, which a launch writes only when it is missing and /sync keeps current. A launch and /sync both take what another desk changed before they write. The resume note crosses desks once: the one this desk wrote goes when another desk consumed it, which is read from the mirror's git history, so switching branches never costs the note here. A fresh clone seeds the env from it; aello pull pulls, creates the blueprints the mirrors describe and places them; aello restore adopts a pulled mirror into an existing env and takes the mirror's name casing.",
       },
       {
         title: "Notes between envs",
@@ -435,7 +435,7 @@ export const envSettings: string[] = [
   "GIT_AUTHOR and GIT_COMMITTER name and email = <name> and <name>@aello.local",
   "CLAUDE_CODE_SUBSCRIPTION_TYPE and RATE_LIMIT_TIER from the plan, with a shared login",
   "claude runs with --thinking-display summarized; the env's .claude.json is marked as onboarded",
-  "AELLO_HEADLESS = 1 on a -p run, so the resume note waits for the next interactive start",
+  "AELLO_HEADLESS = 1 on a -p run, so the resume note and the report of what came from the mirror wait for the next interactive start",
   "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS = 100000",
   "AELLO_CONTEXTDB for the session archive",
   "yours to set: AELLO_CONFIG_DIR (where config.toml lives), AELLO_ARCHIVE_DIR (where aello archive puts an env), AELLO_BIN_DIR (where install.sh puts the binary) and the contextdb key in config.toml (where transcripts are archived)",

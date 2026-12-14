@@ -1,6 +1,6 @@
 // Everything the site shows, in one place. Compiled from aello's help, hooks, skills and status line; `version` is the released one. Update here, not in the pages.
 
-export const version = "0.3.39";
+export const version = "0.3.40";
 
 export const site = {
   name: "aello",
@@ -102,12 +102,12 @@ export const groups: FeatureGroup[] = [
     features: [
       {
         title: "Four roles",
-        body: "Maintainer owns the docs and GitHub. Contributor logs its change and commits, pushing when the project has an origin. Local is a maintainer without a remote. Standalone has no sync and no scaffold.",
-        since: "0.3.17",
+        body: "Maintainer owns the docs and GitHub. Contributor logs its change and commits, pushing when the project has an origin. Local is a maintainer without a remote. Standalone has no sync and no mirror, and scaffolds only the .gitignore lines.",
+        since: "0.3.15",
       },
       {
         title: "Scaffold",
-        body: "Written only when absent: .gitignore lines, CHANGELOG, README, CLAUDE.md, docs/, VERSION, .gitattributes, the version and CI workflows, a renovate config whose weekly minor and patch PR merges itself once CI passes, a pre-commit hook that refuses provider keys and tokens (AWS, GitHub, Google, Stripe, Slack, Anthropic, OpenRouter and OpenAI forms), private keys, key bundles and the env files .env, .env.production and any .env*.local, and a pre-push hook that refuses a push to a public repo while the tree holds private IPs, email addresses, home paths, credentials or keys; both upgraded in place when aello ships a newer one. core.hooksPath is set only when that turns no other hooks off: no hooks of your own in .git/hooks (samples are fine), no hooks path already set, and only aello's hooks in .githooks; otherwise aello says how to turn them on, on the run that writes a hook and on an env's first run in a clone. In a subfolder of a git repo it writes no .github/ and seeds no git hooks, and names the repo root.",
+        body: "Written only when absent: .gitignore lines, CHANGELOG, README, CLAUDE.md, docs/, VERSION, .gitattributes, the version and CI workflows, a renovate config whose weekly minor and patch PR merges itself once CI passes, a pre-commit hook that refuses provider keys and tokens (AWS, GitHub, Google, Stripe, Slack, Anthropic, OpenRouter and OpenAI forms), private keys (also one inside a JSON string, as a service-account file holds it), SSH key files, key and certificate bundles, credential files (.netrc, .pgpass, .htpasswd), a port-knock sequence, and the env files .env, .env.production, .env.prod and any .env*.local, and a pre-push hook that refuses a push to a public repo while the tree holds private IPs, email addresses, home paths, credentials or keys (the accounts stock containers and CI images run as, such as /home/node, pass; it is a backstop for the common forms, not a secret scanner); both upgraded in place when aello ships a newer one. core.hooksPath is set only when that turns no other hooks off: no hooks of your own in .git/hooks (samples are fine), no hooks path already set, and only aello's hooks in .githooks; otherwise aello says how to turn them on, on the run that writes a hook and on an env's first run in a clone. In a subfolder of a git repo it writes no .github/ and seeds no git hooks, and names the repo root.",
       },
       {
         title: "/sync",
@@ -116,11 +116,11 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Mirror",
-        body: "claude-internal/<name>/ holds skills (pruned), memory and commands (merged, so another desk's notes survive), persona, handoff note and blueprint.toml, which a launch writes only when it is missing and /sync keeps current. A fresh clone seeds the env from it; aello pull pulls, creates the blueprints the mirrors describe and places them; aello restore adopts a pulled mirror into an existing env and takes the mirror's name casing.",
+        body: "claude-internal/<name>/ holds skills (aello's four as this desk writes them, your own merged), memory and commands (merged, so another desk's notes survive, and a deletion takes deleting on each desk), persona, handoff note and blueprint.toml, which a launch writes only when it is missing and /sync keeps current. A launch and /sync both take what another desk changed before they write. The resume note crosses desks once: the one this desk wrote goes when another desk consumed it. A fresh clone seeds the env from it; aello pull pulls, creates the blueprints the mirrors describe and places them; aello restore adopts a pulled mirror into an existing env and takes the mirror's name casing.",
       },
       {
         title: "Notes between envs",
-        body: "aello note <Env> appends to each target's inbox at that env's project root, resolving names case-insensitively through the placement registry or a home search, never overwriting. A route that exits without reading the note is an error, not a lost note. Inside a session, a target placed in the session's own project gets the note there; otherwise an env placed in several projects needs --project, and the error lists them. aello note <Env>@<machine> sends it along the route config.toml names for that machine (set with aello config machines.<m>.note: a command such as ssh, the note on its stdin), signed <env>@<this machine>; every env's /note skill lists the machines it can reach. --take moves the inbox aside for /note-read. Every delivery is logged in <config dir>/notes.jsonl.",
+        body: "aello note <Env> appends to each target's inbox at that env's project root, resolving names case-insensitively through the placement registry or a home search, never overwriting. A route that fails is an error that names what already arrived; one that exits 0 counts as delivered, read or not. Inside a session, a target placed in the session's own project gets the note there; otherwise an env placed in several projects needs --project, and the error lists them. aello note <Env>@<machine> sends it along the route config.toml names for that machine (set with aello config machines.<m>.note: a command such as ssh, the note on its stdin), signed <env>@<this machine>; every env's /note skill lists the machines it can reach. --take moves the inbox aside for /note-read. Every delivery is logged in <config dir>/notes.jsonl.",
         since: "0.3.19",
       },
       {
@@ -199,7 +199,7 @@ export const commands: Command[] = [
   {
     name: "note",
     summary: "Leave a note from stdin in other envs' inboxes, on this machine or another, or take this env's inbox.",
-    usage: "aello note <Env>[@machine]... [--from NAME] [--project DIR]   |   aello note --take",
+    usage: "aello note <Env>[@machine]... [--from NAME] [--project DIR]   |   aello note --take [--project DIR]",
   },
   {
     name: "mirror",
@@ -282,7 +282,7 @@ export const roles: Role[] = [
     name: "local",
     owns: "CLAUDE.md, README, CHANGELOG, docs/; no remote",
     scaffolds:
-      "CHANGELOG.md, CLAUDE.md, README.md, docs/, and .githooks/pre-commit and pre-push when there is a .git",
+      "CHANGELOG.md, CLAUDE.md, README.md, docs/, and .gitattributes, .githooks/pre-commit and pre-push when there is a .git",
     sync: "the maintainer's list without fetch, pull or push; the commit is skipped without a .git",
     pushes: "never",
   },
@@ -361,7 +361,7 @@ export const hooks: Hook[] = [
     event: "PreToolUse",
     matcher: "Bash|PowerShell|Write|Edit|Read|Grep",
     script: "guard.py",
-    does: "Refuses git add -A, commit -a, --no-verify and its short form -n, setting or unsetting core.hooksPath (pointing it at .githooks aside), force-push, rebase --continue, hand edits of an inbox or the env dir (memory and your slash commands excepted), and opening aello's config.toml, which holds the token, by its path, with a reason the model can act on. It reads past git -C and -c, and covers the PowerShell tool as well as Bash. The text of a note sent with aello note is not checked: it is never run. A guard against accidents, not a security boundary.",
+    does: "Refuses git add -A, -u or ., commit -a, --no-verify and its short form -n, setting or unsetting core.hooksPath (pointing it at .githooks aside), force-push, rebase --continue and checkout --ours or --theirs, rm -r of an env dir, git clean -x, hand edits of an inbox or the env dir (memory, your slash commands and your own skills excepted), and opening aello's config.toml, which holds the token, by its path, with a reason the model can act on. It reads past git -C and -c, and covers the PowerShell tool as well as Bash. The text of a note sent with aello note is not checked: it is never run. A guard against accidents, not a security boundary.",
   },
   {
     event: "PostToolUse",
@@ -433,7 +433,9 @@ export const envSettings: string[] = [
   "CLAUDE_CODE_OAUTH_TOKEN from the shared login",
   "ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and any login or plan variable from your shell are not passed on",
   "GIT_AUTHOR and GIT_COMMITTER name and email = <name> and <name>@aello.local",
-  "CLAUDE_CODE_SUBSCRIPTION_TYPE and RATE_LIMIT_TIER from the plan",
+  "CLAUDE_CODE_SUBSCRIPTION_TYPE and RATE_LIMIT_TIER from the plan, with a shared login",
+  "claude runs with --thinking-display summarized; the env's .claude.json is marked as onboarded",
+  "AELLO_HEADLESS = 1 on a -p run, so the resume note waits for the next interactive start",
   "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS = 100000",
   "AELLO_CONTEXTDB for the session archive",
   "yours to set: AELLO_CONFIG_DIR (where config.toml lives), AELLO_ARCHIVE_DIR (where aello archive puts an env), AELLO_BIN_DIR (where install.sh puts the binary) and the contextdb key in config.toml (where transcripts are archived)",

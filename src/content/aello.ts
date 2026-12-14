@@ -1,6 +1,6 @@
 // Everything the site shows, in one place. Compiled from aello's help, hooks, skills and status line; `version` is the released one. Update here, not in the pages.
 
-export const version = "0.3.38";
+export const version = "0.3.39";
 
 export const site = {
   name: "aello",
@@ -9,7 +9,7 @@ export const site = {
     "You define blueprints once: a name, a model, a persona and a role. aello run <name> places one in the current project as its own Claude Code config dir and launches Claude in it. Several agents work in the same repo without sharing config, and each one's commits are authored as the blueprint.",
   install: "curl -fsSL https://raw.githubusercontent.com/Trengambit/aello3/main/install.sh | sh",
   requires:
-    "Needs claude (Claude Code, logged in with a Claude plan), Python 3.9 or newer (python3; python on Windows) and git on PATH. Binaries for Linux x86_64, macOS (Apple silicon and Intel) and Windows x86_64; elsewhere, cargo install --git https://github.com/Trengambit/aello3.",
+    "Needs claude (Claude Code, logged in with a Claude plan), Python 3.9 or newer (python3; python on Windows) and git on PATH. Binaries for Linux x86_64, macOS (Apple silicon and Intel) and Windows x86_64; elsewhere, cargo install --git https://github.com/Trengambit/aello3. The line above is for sh (Linux, macOS, Git Bash): in PowerShell, use the two lines in the README, which download aello.exe and put it on PATH.",
   repo: "https://github.com/Trengambit/aello3",
 };
 
@@ -29,7 +29,7 @@ export const groups: FeatureGroup[] = [
     features: [
       {
         title: "Blueprints",
-        body: "A name, a model (opus, sonnet, haiku, fable, default, or a full claude id), a persona (coder, none, or a CLAUDE.md path), a role and an effort from low to max. add, list, edit and remove manage them; edit can rename a blueprint along with its env dir and mirror, or send the mirror to a private repo checkout.",
+        body: "A name, a model (opus, sonnet, haiku, fable, default, or a full claude id), a persona (coder, none, custom, or a CLAUDE.md path), a role and an effort from low to max. add, list, edit and remove manage them; edit can rename a blueprint along with its env dir and mirror, or send the mirror to a private repo checkout, which then serves that blueprint in one project.",
       },
       {
         title: "aello run",
@@ -69,7 +69,7 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Seeded memory",
-        body: "A working-style note and a review-style note, only when the env has no memory yet. A working-style note the env never edited is brought up to date when the seed changes.",
+        body: "A working-style note and a review-style note, only when the env has no memory yet. A working-style or review-style note the env never edited is brought up to date when the seed changes.",
       },
       {
         title: "A moved project",
@@ -82,7 +82,7 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Skills",
-        body: "/sync, /handoff, /note and /note-read; a standalone env gets the last three. An .aello-keep file protects your own version of a skill; .aello-nomirror keeps one out of the mirror. sync, handoff and note-read run on Opus at high effort and the session model returns on the next prompt.",
+        body: "/sync, /handoff, /note and /note-read; a standalone env gets the last three. An .aello-keep file protects your own version of a skill; .aello-nomirror keeps one out of the mirror. A skill of your own, in its own folder, is mirrored and reaches your other desks like a memory note. sync, handoff and note-read run on Opus at high effort and the session model returns on the next prompt.",
         since: "0.3.17",
       },
       {
@@ -107,7 +107,7 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Scaffold",
-        body: "Written only when absent: .gitignore lines, CHANGELOG, README, CLAUDE.md, docs/, VERSION, .gitattributes, the version and CI workflows, a renovate config whose weekly minor and patch PR merges itself once CI passes, a pre-commit hook that refuses API keys, Anthropic and OpenRouter keys, GitHub tokens, private keys and .env files, and a pre-push hook that refuses a push to a public repo while the tree holds private IPs, email addresses, home paths, credentials or keys; both upgraded in place when aello ships a newer one. core.hooksPath is set only when that turns no other hooks off: no hooks of your own in .git/hooks (samples are fine), no hooks path already set, and only aello's hooks in .githooks; otherwise aello says how to turn them on, on the run that writes a hook and on an env's first run in a clone. In a subfolder of a git repo it writes no .github/ and seeds no git hooks, and names the repo root.",
+        body: "Written only when absent: .gitignore lines, CHANGELOG, README, CLAUDE.md, docs/, VERSION, .gitattributes, the version and CI workflows, a renovate config whose weekly minor and patch PR merges itself once CI passes, a pre-commit hook that refuses provider keys and tokens (AWS, GitHub, Google, Stripe, Slack, Anthropic, OpenRouter and OpenAI forms), private keys, key bundles and the env files .env, .env.production and any .env*.local, and a pre-push hook that refuses a push to a public repo while the tree holds private IPs, email addresses, home paths, credentials or keys; both upgraded in place when aello ships a newer one. core.hooksPath is set only when that turns no other hooks off: no hooks of your own in .git/hooks (samples are fine), no hooks path already set, and only aello's hooks in .githooks; otherwise aello says how to turn them on, on the run that writes a hook and on an env's first run in a clone. In a subfolder of a git repo it writes no .github/ and seeds no git hooks, and names the repo root.",
       },
       {
         title: "/sync",
@@ -134,7 +134,7 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Self-maintenance",
-        body: "aello update installs the newest release verified against SHA256SUMS, with no login and never an older one than it runs; aello run and the TUI header say when a newer one is out, asking GitHub at most once a day. aello docs prints the bundled guide, reference, skills and troubleshooting pages, aello completions covers five shells. Every push to aello's main releases a new version.",
+        body: "aello update installs the newest release verified against SHA256SUMS, with no login and, without --force, never an older one than it runs; aello run and the TUI header say when a newer one is out, asking GitHub at most once a day. aello docs prints the bundled guide, reference, skills and troubleshooting pages, aello completions covers five shells. Every push to aello's main releases a new version.",
       },
     ],
   },
@@ -147,7 +147,7 @@ export const commands: Command[] = [
     name: "add",
     summary: "Add a blueprint.",
     usage:
-      "aello add <name> --model M [--claude-md coder|none|PATH] [--role maintainer|contributor|local|standalone] [--effort low|medium|high|xhigh|max]",
+      "aello add <name> --model M [--claude-md coder|none|custom|PATH] [--role maintainer|contributor|local|standalone] [--effort low|medium|high|xhigh|max]",
   },
   { name: "list", summary: "List blueprints.", usage: "aello list [--json]" },
   {
@@ -238,7 +238,7 @@ export const commands: Command[] = [
   },
   {
     name: "update",
-    summary: "Self-update from GitHub releases, verified against SHA256SUMS. Needs no login; never installs an older release.",
+    summary: "Self-update from GitHub releases, verified against SHA256SUMS. Needs no login; never installs an older release unless --force.",
     usage: "aello update [--force]",
   },
   {
@@ -423,7 +423,7 @@ export const statusLine = {
 };
 
 export const envSettings: string[] = [
-  "permissions.defaultMode = bypassPermissions (new file only)",
+  "permissions.defaultMode = bypassPermissions and skipDangerousModePermissionPrompt = true (new file only)",
   "model and effortLevel from the blueprint",
   "cleanupPeriodDays = 5",
   "includeCoAuthoredBy = false",
@@ -431,6 +431,8 @@ export const envSettings: string[] = [
   "only aello's own hook groups are replaced; yours are kept",
   "CLAUDE_CONFIG_DIR points at the env dir",
   "CLAUDE_CODE_OAUTH_TOKEN from the shared login",
+  "ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and any login or plan variable from your shell are not passed on",
+  "GIT_AUTHOR and GIT_COMMITTER name and email = <name> and <name>@aello.local",
   "CLAUDE_CODE_SUBSCRIPTION_TYPE and RATE_LIMIT_TIER from the plan",
   "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS = 100000",
   "AELLO_CONTEXTDB for the session archive",

@@ -29,8 +29,8 @@ export default function CommandsPage() {
         title="Every command."
         lede={
           <>
-            {commands.length} subcommands in {commandGroups.length} groups. <code>aello --help</code> shows 21;{" "}
-            <code>statusline</code> is hidden. With no arguments, <code>aello</code> opens the TUI; every
+            {commands.length} subcommands in {commandGroups.length} groups. <code>aello --help</code> lists the 21
+            visible ones (plus clap&rsquo;s own <code>help</code>); <code>statusline</code> is hidden. With no arguments, <code>aello</code> opens the TUI; every
             command prints its own help with <code>--help</code>.
           </>
         }
@@ -42,7 +42,7 @@ export default function CommandsPage() {
               <br />
               <strong>{commandGroups.length}</strong> groups
               <br />
-              <strong>21</strong> shown in <code>aello --help</code>
+              <strong>21</strong> shown in <code>aello --help</code> (plus <code>help</code>)
             </p>
           </div>
         }
@@ -70,7 +70,7 @@ export default function CommandsPage() {
               <>
                 The commands above are the surface. These are the five things a blueprint does once it
                 exists. <code>aello --help</code> lists {commands.length - 1} commands;{" "}
-                <code>statusline</code> is the hidden one.
+                <code>statusline</code> is the hidden one; <code>aello --help</code> also lists clap&rsquo;s built-in <code>help</code>.
               </>
             }
           >

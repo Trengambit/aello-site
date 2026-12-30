@@ -108,7 +108,7 @@ lint but do not deploy. The custom domain is `aello.8thfloorhq.com`; DNS has a C
 After aello releases:
 
 1. Wait for its `release: vX.Y.Z [skip ci]` commit and pull it (the site's version follows
-   aello's `VERSION`; in this cycle, 0.3.43).
+   aello's `VERSION`).
 2. Update `version` in `src/content/aello.ts` (and any content changed by the release), then
    `npm run build` and `npm run lint`.
 3. Commit by explicit path and push; check the Pages run and the live page/OG.

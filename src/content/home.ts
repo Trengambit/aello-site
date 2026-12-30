@@ -128,7 +128,7 @@ export const handoffNote = {
     { label: "Done this session", text: "What changed, by commit subject." },
     { label: "Next", text: "What the next session should pick up." },
   ],
-  facts: ["400 words or fewer", "no commit shas — subjects instead", "read at boot → removed"],
+  facts: ["400 words or fewer", "no commit shas — subjects instead", "read at the next fresh boot → removed"],
 };
 
 export const syncSummary = [
@@ -150,7 +150,7 @@ export const syncSummary = [
   },
   {
     title: "Sensitive-content check",
-    body: "Read everything about to be staged, mirror included; keys, tokens, logins and private links stop the sync. With an origin, confirm the repo is private before mirroring — a public repo stops it.",
+    body: "Read everything about to be staged, mirror included; keys, tokens, logins and private links stop the sync. With an origin, confirm the repo is private before mirroring — a public repo that holds the mirror stops it.",
   },
   {
     title: "Stage by explicit path",
@@ -204,7 +204,7 @@ export const alsoItems = [
   {
     n: "A",
     title: "Archive & search.",
-    body: "At session end, the SessionEnd hook archives the transcript to contextdb when Python 3.9+ runs it. aello search \"wireguard\" reads that archive, newest first; aello prune 90 trims it by age; aello archive and unarchive retire and restore a whole env.",
+    body: "At session end, the SessionEnd hook archives the transcript to contextdb when Python 3.9+ runs it. aello search \"wireguard\" reads that archive, newest first, including strings nested in tool calls; aello prune 90 trims it by age; aello archive and unarchive retire and restore a whole env.",
   },
   {
     n: "B",
@@ -231,7 +231,7 @@ export const alsoItems = [
   {
     n: "F",
     title: "Every command.",
-    body: "The whole surface on one sheet, grouped by what they do — from aello add to aello statusline. 22 subcommands, 21 shown in aello --help; statusline is hidden.",
+    body: "The whole surface on one sheet, grouped by what they do — from aello add to aello statusline. 22 subcommands, 21 listed in aello --help besides clap's own help; statusline is hidden.",
     href: "/commands/",
     cta: "Commands",
   },
@@ -246,7 +246,7 @@ export const truthItems = [
   {
     letter: "B",
     title: "Permissions are bypassed.",
-    body: "aello creates each env with Claude Code permissions bypassed: it edits, commits and pushes without asking. The guard stops accidents such as git add -A, force-push and --no-verify; it is not a security boundary.",
+    body: "A new env starts with Claude Code permissions bypassed: it edits, commits and pushes without asking (an existing settings.json keeps what you set). The guard stops accidents such as git add -A, force-push and --no-verify; it is not a security boundary.",
   },
   {
     letter: "C",

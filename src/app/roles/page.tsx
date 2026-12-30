@@ -106,8 +106,9 @@ export default function RolesPage() {
             title="What /sync does, in order."
             note={
               <>
-                These are the maintainer&rsquo;s nine steps. Contributor checks CHANGELOG only and does not
-                deploy; local does the maintainer&rsquo;s list without fetch, pull or push; standalone has no{" "}
+                These are the maintainer&rsquo;s nine steps. In the docs step, contributor checks only
+                CHANGELOG and does not deploy; it still mirrors, checks and commits (pushing with an
+                origin). Local does the maintainer&rsquo;s list without fetch, pull or push; standalone has no{" "}
                 <code>/sync</code>. A public repo holding the mirror stops the sync — use{" "}
                 <code>--mirror-dir</code>. The pre-commit and pre-push hooks are a backstop for common forms,
                 not a secret scanner.

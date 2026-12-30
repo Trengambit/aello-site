@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DocIndex, DocSection, FeatureRows, NextSheet, SheetHero } from "@/components/docs";
 import { StatusLine } from "@/components/status-line";
 import {
+  configKeys,
   envDir,
   envSettingGroups,
   groups,
@@ -48,8 +49,8 @@ export default function InsidePage() {
           <div className="docs-caution">
             <span className="micro">Read this before you run</span>
             <p>
-              aello creates each env with Claude Code permissions bypassed. That is config isolation, not a
-              sandbox. <Link className="text-link" href="/#good-to-know">The full truth →</Link>
+              A new env starts with Claude Code permissions bypassed (an existing settings.json keeps what
+              you set). That is config isolation, not a sandbox. <Link className="text-link" href="/#good-to-know">The full truth →</Link>
             </p>
           </div>
         }
@@ -63,6 +64,7 @@ export default function InsidePage() {
             { id: "hooks", label: "Seven hooks" },
             { id: "skills", label: "Four skills" },
             { id: "status", label: "The status line" },
+            { id: "config", label: "The keys behind it" },
             { id: "kept", label: "Kept, not rewritten" },
           ]}
         />
@@ -75,7 +77,8 @@ export default function InsidePage() {
             note={
               <>
                 A selected view of the files a reader meets first. The env also holds{" "}
-                <code>.aello-mirrored.json</code>, <code>.aello-adopted</code> and <code>.notes-seen</code>.
+                <code>.aello-mirrored.json</code> (mirror-keeping roles), <code>.aello-adopted</code> and{" "}
+                <code>.notes-seen</code>, and <code>inbox/</code> and <code>commands/</code> appear only once used.
                 <code>claude-internal/</code> is a sibling at the repo root, not inside the env.
               </>
             }
@@ -245,8 +248,28 @@ export default function InsidePage() {
           </DocSection>
 
           <DocSection
-            id="kept"
+            id="config"
             n="06"
+            title="The keys behind it."
+            note="All of aello's own settings live in config.toml. aello config reads it with the token hidden, or sets one dotted key."
+          >
+            <ul className="doc-list">
+              {configKeys.map((entry) => (
+                <li key={entry.key}>
+                  <code>{entry.key}</code> — {entry.note}
+                </li>
+              ))}
+            </ul>
+            <p className="doc-inline-link">
+              <a className="link-arrow" href="/commands/#config">
+                config command <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </DocSection>
+
+          <DocSection
+            id="kept"
+            n="07"
             title="Kept, not rewritten."
             note="Three parts of a room belong to the env — aello reads them, but never clobbers your edits."
           >

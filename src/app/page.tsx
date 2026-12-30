@@ -386,8 +386,8 @@ function EnvSection() {
             <h3 id="env-truth-title">Isolated means config.</h3>
             <p>
               Own settings, hooks, skills, memory and status line; own commits authored as{" "}
-              <code>coder &lt;coder@aello.local&gt;</code>. aello creates each env with Claude Code
-              permissions bypassed — the guard is against accidents, not a security boundary. Use aello in
+              <code>coder &lt;coder@aello.local&gt;</code>. A new env starts with Claude Code
+              permissions bypassed (an existing settings.json keeps what you set) — the guard is against accidents, not a security boundary. Use aello in
               repos you trust.
             </p>
           </div>
@@ -483,7 +483,7 @@ function SyncSection() {
           </p>
           <p className="body-copy">
             These are the maintainer&rsquo;s nine steps. The blueprint&rsquo;s role decides how far the same
-            command goes: contributor checks CHANGELOG only; local never pushes; standalone has no{" "}
+            command goes: contributor checks only CHANGELOG in the docs step and does not deploy; local never pushes; standalone has no{" "}
             <code>/sync</code>. The private-repo check applies where there is an origin; a maintainer&rsquo;s
             first sync creates one, private, when there is none.
           </p>
@@ -555,7 +555,7 @@ function MirrorSection() {
           <p className="body-copy">
             Memory, commands and your own skills are unions: another desk&rsquo;s notes survive, and a
             deletion takes deleting on each desk. A fresh clone seeds the env from the mirror. On a public
-            repo, <code>/sync</code> stops before staging the mirror; send it to a separate git checkout —
+            repo that holds the mirror, <code>/sync</code> stops before staging the mirror; send it to a separate git checkout —
             usually a private repo — with <code>aello edit coder --mirror-dir ~/private-notes</code>.
           </p>
           <aside className="callout callout--compact" aria-labelledby="mirror-truth-title">
@@ -700,6 +700,8 @@ function TuiSection() {
               ["u", "update"],
               ["?", "docs"],
               ["q", "quit"],
+              ["esc", "back / quit"],
+              ["ctrl+c", "quit anywhere"],
             ].map(([key, label]) => (
               <li key={key}>
                 <kbd>{key}</kbd>
@@ -799,7 +801,7 @@ function InstallSection() {
           </div>
           <p className="section-lede">
             One line for <code>sh</code> — Linux, macOS or Git Bash. On Windows, use PowerShell; elsewhere,
-            build from source. Then <code>aello init</code> logs in when no token is saved, asks which plan
+            build from source. Then <code>aello init</code> (with no blueprints yet) logs in when no token is saved, asks which plan
             you are on, and makes the first blueprint.
           </p>
         </header>
@@ -810,8 +812,10 @@ function InstallSection() {
               <dt>Needs</dt>
               <dd>
                 Claude Code, logged in with a Claude plan (Pro, Max, Ultra, Team or Enterprise); Python 3.9+
-                for the hooks; git for <code>aello pull</code> and the roles that sync; <code>gh</code> only
-                for <code>/sync</code>.
+                for the hooks; git for <code>aello pull</code>, the roles that sync, and any run inside a git
+                repo (aello asks it whether the env dir is committed); <code>gh</code> for <code>/sync</code>{" "}
+                and the seeded pre-push hook&rsquo;s public-repo check. On Windows, Git for Windows (Git Bash)
+                is also required: Claude Code runs the hooks and status line through it.
               </dd>
             </div>
             <div>

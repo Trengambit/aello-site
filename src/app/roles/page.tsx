@@ -1,60 +1,166 @@
-import type { Metadata } from "next";
-import { PageHead, Rows, SecHead } from "@/components/term";
-import { groups, roles, syncSteps, type Role } from "@/content/aello";
+import Link from "next/link";
+import { DocIndex, DocSection, FeatureRows, NextSheet, SheetHero } from "@/components/docs";
+import { groups, roles, syncSteps } from "@/content/aello";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Roles and sync" };
+export const metadata = pageMetadata({
+  title: "Roles & sync",
+  description:
+    "aello's four roles — maintainer, contributor, local, standalone — what each scaffolds, what /sync does step by step, and what travels in the mirror.",
+  path: "/roles/",
+  ogTitle: "aello — Four roles. One repo.",
+});
 
-// Rows in the order a reader decides: does it push, what does /sync do, what does it own, what does it write.
-const attrs: (keyof Role)[] = ["pushes", "sync", "owns", "scaffolds"];
-const intro = groups.flatMap((g) => g.features).find((f) => f.title === "Four roles")?.body;
+const identities: Record<string, string> = {
+  maintainer:
+    "Owns the repo and its docs. The first /sync creates the GitHub repo, private, when there is no origin.",
+  contributor:
+    "Logs its own CHANGELOG entry. Pushes when there is an origin; without one it commits and reports local only.",
+  local: "Keeps the docs and the commit. Never pushes.",
+  standalone: "A room and nothing else: no /sync, no mirror, only the .gitignore lines.",
+};
+
+const attrOrder: { key: "pushes" | "sync" | "owns" | "scaffolds"; label: string }[] = [
+  { key: "pushes", label: "Pushes" },
+  { key: "sync", label: "What /sync does" },
+  { key: "owns", label: "Owns" },
+  { key: "scaffolds", label: "Scaffolds when absent" },
+];
 
 export default function RolesPage() {
+  const fleet = groups[2].features.filter((f) => !["Four roles", "/sync"].includes(f.title));
+
   return (
     <>
-      <PageHead eyebrow="aello add <name> --model M --role maintainer|contributor|local|standalone" title="Four roles">
-        <p className="mb-[1em] max-w-[68ch] text-lead md:text-[1.25rem]">{intro}</p>
-        <p className="m-0 max-w-[68ch] text-muted-foreground">
-          A role decides what an env writes into the repo, what /sync does, and whether anything leaves the machine.
-        </p>
-      </PageHead>
+      <SheetHero
+        sheet="A-03"
+        name="Roles & sync"
+        title={
+          <>
+            Four roles.
+            <br />
+            <span className="orange">One repo.</span>
+          </>
+        }
+        lede={
+          <>
+            A role decides what an env writes into a project, what <code>/sync</code> does, and whether
+            anything leaves the machine.
+          </>
+        }
+        aside={
+          <div className="docs-caution">
+            <span className="micro">A role is not a permission level</span>
+            <p>
+              aello creates each env with Claude Code permissions bypassed. Read{" "}
+              <Link className="text-link" href="/#good-to-know">what that means</Link> before you run it.
+            </p>
+          </div>
+        }
+      />
 
-      {/* A label column and the four roles as columns from lg; below that each role is its own block with its own labels. */}
-      <div className="grid gap-6 md:max-lg:grid-cols-2 lg:grid-cols-[11ch_repeat(4,minmax(0,1fr))] lg:grid-rows-[auto_repeat(4,auto)] lg:gap-0 lg:border">
-        <div
-          aria-hidden="true"
-          className="hidden font-mono text-xs/[18px] text-muted-foreground lg:row-span-5 lg:grid lg:grid-rows-subgrid"
-        >
-          {["", ...attrs].map((a) => (
-            <div key={a} className="border-b pt-3 pr-3 pb-2.5 pl-3.5 last:border-b-0">
-              {a || "\u00a0"}
-            </div>
-          ))}
-        </div>
-        {roles.map((r) => (
-          <section
-            key={r.name}
-            id={r.name}
-            className="group scroll-mt-18 border bg-card lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:border-0 lg:border-l"
+      <div className="shell docs-layout">
+        <DocIndex
+          items={[
+            { id: "roles", label: "The four roles" },
+            { id: "sync", label: "What /sync does, in order" },
+            { id: "fleet", label: "Scaffold, mirror, notes, handoff" },
+          ]}
+        />
+
+        <div className="docs-body">
+          <DocSection
+            id="roles"
+            n="01"
+            title="Choose who owns the room."
+            note="A role is not a permission level. It decides what a run scaffolds and how far /sync goes. All four roles add the same three .gitignore lines: .claude-env-*, *.HANDOFF.md and *.NOTE.md."
           >
-            <h2 className="border-b px-3.5 py-2.5 text-base/6 font-semibold group-target:bg-secondary group-target:text-secondary-foreground">
-              {r.name}
-            </h2>
-            <dl className="m-0 lg:row-span-4 lg:grid lg:grid-rows-subgrid">
-              {attrs.map((a) => (
-                <div key={a} className="border-b px-3.5 py-2.5 last:border-b-0">
-                  <dt className="text-xs/[18px] text-muted-foreground lg:sr-only">{a}</dt>
-                  <dd className={`mt-0.5 text-[15px]/[23px] lg:mt-0 ${a === "pushes" ? "font-medium" : ""}`}>{r[a]}</dd>
-                </div>
+            <div className="role-helper">
+              <p>
+                <span className="micro">Which one?</span> Starting the repo?{" "}
+                <strong>maintainer.</strong> Adding to one with an origin? <strong>contributor.</strong> One
+                machine, no remote? <strong>local.</strong> Just a room? <strong>standalone.</strong>
+              </p>
+            </div>
+            <div className="role-grid">
+              {roles.map((role) => (
+                <article className={`role-plate role-plate--${role.name}`} key={role.name} id={role.name}>
+                  <h3 className="role-name">{role.name}</h3>
+                  <p className="role-identity">{identities[role.name]}</p>
+                  <dl>
+                    {attrOrder.map((attr) => (
+                      <div key={attr.key}>
+                        <dt>{attr.label}</dt>
+                        <dd>{role[attr.key]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </article>
               ))}
-            </dl>
-          </section>
-        ))}
-      </div>
+            </div>
+          </DocSection>
 
-      <section className="mt-16">
-        <SecHead title="What /sync does, in order" note={`${syncSteps.length} steps`} />
-        <Rows rows={syncSteps.map((s) => ({ key: s.title, name: s.title, text: s.body }))} />
-      </section>
+          <DocSection
+            id="sync"
+            n="02"
+            title="What /sync does, in order."
+            note={
+              <>
+                These are the maintainer&rsquo;s nine steps. Contributor checks CHANGELOG only and does not
+                deploy; local does the maintainer&rsquo;s list without fetch, pull or push; standalone has no{" "}
+                <code>/sync</code>. A public repo holding the mirror stops the sync — use{" "}
+                <code>--mirror-dir</code>. The pre-commit and pre-push hooks are a backstop for common forms,
+                not a secret scanner.
+              </>
+            }
+          >
+            <ol className="sync-steps">
+              {syncSteps.map((step, i) => (
+                <li key={step.title}>
+                  <span className="sync-step-n" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="doc-inline-link">
+              <Link className="link-arrow" href="/#sync">
+                The same nine on the loop <span aria-hidden="true">→</span>
+              </Link>
+            </p>
+          </DocSection>
+
+          <DocSection
+            id="fleet"
+            n="03"
+            title="Scaffold, mirror, notes, handoff."
+            note="Everything that lets several rooms — and several desks — share one repo without sharing a setup."
+          >
+            <FeatureRows features={fleet} />
+            <p className="doc-inline-link">
+              <Link className="link-arrow" href="/#mirror">
+                Mirror, in the loop <span aria-hidden="true">→</span>
+              </Link>{" "}
+              <Link className="link-arrow" href="/#next-desk">
+                Next desk <span aria-hidden="true">→</span>
+              </Link>
+            </p>
+          </DocSection>
+
+          <NextSheet
+            code="A-00"
+            label="The loop"
+            title="Back to the loop"
+            href="/#loop"
+            backHref="/#start"
+            backLabel="Start here"
+          />
+        </div>
+      </div>
     </>
   );
 }

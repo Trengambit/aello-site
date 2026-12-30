@@ -3,30 +3,56 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { commandGroups, commands } from "@/content/aello";
 
+const GROUP_IDS: Record<string, string> = {
+  blueprints: "blueprints",
+  run: "run",
+  "login and config": "login-and-config",
+  "across envs and desks": "envs-and-desks",
+  "session archive": "session-archive",
+  "aello itself": "aello-itself",
+};
+
 // A usage line: flags in orange, brackets and pipes muted, and a line break
 // allowed only after a pipe or between words, never inside a flag.
 function Usage({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(\s+)/).map((t, i) => {
-        if (/^\s+$/.test(t)) return t;
-        if (t === "aello") return <span key={i} className="whitespace-nowrap text-muted-foreground">{t}</span>;
+      {text.split(/(\s+)/).map((token, i) => {
+        if (/^\s+$/.test(token)) return token;
+        if (token === "aello") {
+          return (
+            <span key={i} className="usage-muted">
+              {token}
+            </span>
+          );
+        }
         return (
-          <span key={i} className="whitespace-nowrap">
-            {t.split(/(--?[a-z][\w-]*|[[\]|])/).map((p, j) =>
-              /^--?[a-z]/.test(p) ? (
-                <span key={j} className="text-secondary-ink">{p}</span>
-              ) : p === "|" ? (
-                <Fragment key={j}>
-                  <span className="text-muted-foreground">|</span>
-                  <wbr />
-                </Fragment>
-              ) : p === "[" || p === "]" ? (
-                <span key={j} className="text-muted-foreground">{p}</span>
-              ) : (
-                p
-              ),
-            )}
+          <span key={i} className="usage-token">
+            {token.split(/(--?[a-z][\w-]*|[[\]|])/).map((part, j) => {
+              if (/^--?[a-z]/.test(part)) {
+                return (
+                  <span key={j} className="usage-flag">
+                    {part}
+                  </span>
+                );
+              }
+              if (part === "|") {
+                return (
+                  <Fragment key={j}>
+                    <span className="usage-muted">|</span>
+                    <wbr />
+                  </Fragment>
+                );
+              }
+              if (part === "[" || part === "]") {
+                return (
+                  <span key={j} className="usage-muted">
+                    {part}
+                  </span>
+                );
+              }
+              return part;
+            })}
           </span>
         );
       })}
@@ -47,76 +73,109 @@ export function CommandList() {
   const hit = (name: string) => !v || haystack(name).includes(v);
   const shown = commands.filter((c) => hit(c.name)).length;
 
-  // `/` focuses the filter from anywhere on the page.
+  // `/` focuses the filter, unless a modifier is held or a field has focus.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "/" && document.activeElement !== input.current) {
-        e.preventDefault();
-        input.current?.focus();
-      }
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (target?.isContentEditable) return;
+      e.preventDefault();
+      input.current?.focus();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const meta = "font-mono text-[13px]/5 text-muted-foreground";
   return (
-    <>
-      <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <label htmlFor="q" className="font-mono text-[13px]/5 font-medium">
-          filter
+    <div className="commands">
+      <div className="command-filter">
+        <label htmlFor="command-q" className="filter-label">
+          Filter
         </label>
-        <input
-          id="q"
-          ref={input}
-          type="search"
-          placeholder="run, --role, mirror"
-          autoComplete="off"
-          spellCheck={false}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setQ("");
-              e.currentTarget.blur();
-            }
-          }}
-          className="w-[min(100%,28ch)] border border-input bg-card px-2.5 py-2 font-mono text-sm/5 text-foreground focus-visible:-outline-offset-1 focus-visible:border-ring"
-        />
-        <span className={meta}>{v ? `${shown} of ${commands.length}` : `${commands.length} commands`}</span>
-        <span className={meta}>press / to filter</span>
+        <div className="filter-field">
+          <input
+            id="command-q"
+            ref={input}
+            type="search"
+            placeholder="run, --role, mirror"
+            autoComplete="off"
+            spellCheck={false}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setQ("");
+                e.currentTarget.blur();
+              }
+            }}
+          />
+          {q ? (
+            <button type="button" className="filter-clear" onClick={() => setQ("")}>
+              Clear
+            </button>
+          ) : null}
+        </div>
+        <p className="filter-count" role="status" aria-live="polite">
+          {v ? `${shown} of ${commands.length} commands` : `${commands.length} commands`}
+        </p>
+        <span className="filter-hint" aria-hidden="true">
+          Press / to filter
+        </span>
       </div>
-      <div>
-        {commandGroups.map((g, gi) => (
-          <div key={g.label} hidden={!g.commands.some(hit)}>
-            <div className={`${gi === 0 ? "" : "mt-7"} font-mono text-xs/5 text-muted-foreground`}>{g.label}</div>
-            <div className="border-t">
-              {g.commands.map((name) => {
+
+      <nav className="group-jumps" aria-label="Command groups">
+        {commandGroups.map((group) => (
+          <a key={group.label} href={`#${GROUP_IDS[group.label]}`}>
+            {group.label} <span>{group.commands.length}</span>
+          </a>
+        ))}
+      </nav>
+
+      {commandGroups.map((group) => {
+        const visible = group.commands.some(hit);
+        return (
+          <section
+            key={group.label}
+            id={GROUP_IDS[group.label]}
+            className="command-group"
+            hidden={!visible}
+            aria-labelledby={`group-${GROUP_IDS[group.label]}`}
+          >
+            <div className="command-group-head">
+              <h2 id={`group-${GROUP_IDS[group.label]}`}>{group.label}</h2>
+              <span className="command-group-count">
+                {group.commands.length} {group.commands.length === 1 ? "command" : "commands"}
+              </span>
+            </div>
+            <div className="command-rows">
+              {group.commands.map((name) => {
                 const c = byName.get(name)!;
                 return (
-                  <div
-                    key={name}
-                    id={name}
-                    hidden={!hit(name)}
-                    className="grid scroll-mt-18 gap-x-6 gap-y-0.5 border-b py-3 hover:bg-accent hover:shadow-[-8px_0_var(--accent),8px_0_var(--accent)] target:bg-accent target:shadow-[-8px_0_var(--accent),8px_0_var(--accent)] md:grid-cols-[14ch_minmax(0,1fr)]"
-                  >
-                    <a href={`#${name}`} className="font-mono text-[15px]/6 font-semibold hover:underline md:row-span-2">
-                      {name}
+                  <div key={name} id={name} className="command-row" hidden={!hit(name)}>
+                    <a className="command-name" href={`#${name}`}>
+                      <span className="command-aello">aello</span> {name}
                     </a>
-                    <div className="text-[15px]/6">{c.summary}</div>
-                    <div className="mt-1 font-mono text-[13px]/5">
-                      <Usage text={c.usage} />
+                    <div className="command-detail">
+                      <p className="command-summary">{c.summary}</p>
+                      <p className="command-usage">
+                        <Usage text={c.usage} />
+                      </p>
                     </div>
                   </div>
                 );
               })}
             </div>
-          </div>
-        ))}
-        <div hidden={shown > 0} className="py-4 font-mono text-sm/5 text-muted-foreground">
-          No command matches. Clear the filter to see all {commands.length}.
-        </div>
+          </section>
+        );
+      })}
+
+      <div hidden={shown > 0} className="command-empty">
+        <p>No command matches “{q.trim()}”.</p>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setQ("")}>
+          Clear the filter
+        </button>
       </div>
-    </>
+    </div>
   );
 }

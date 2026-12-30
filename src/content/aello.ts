@@ -1,16 +1,33 @@
-// Everything the site shows, in one place. Compiled from aello's help, hooks, skills and status line; `version` is the released one. Update here, not in the pages.
+// Everything the reference pages show, in one place. Compiled from aello's
+// help, hooks, skills and status line, and checked against the 0.3 source.
+// `version` is the released version: update it together with a release.
 
-export const version = "0.3.41";
+export const version = "0.3.43";
 
 export const site = {
   name: "aello",
   tagline: "Isolated Claude Code environments, like venvs for AI agents.",
+  short:
+    "aello gives each Claude Code agent its own config dir in your repo — its own settings, hooks, skills, memory and status line. Define a blueprint once and run it: several agents can work in one project without sharing a setup.",
   summary:
-    "You define blueprints once: a name, a model, a persona and a role. aello run <name> places one in the current project as its own Claude Code config dir and launches Claude in it. Several agents work in the same repo without sharing config, and each one's commits are authored as the blueprint.",
-  install: "curl -fsSL https://raw.githubusercontent.com/Trengambit/aello3/main/install.sh | sh",
+    "aello is a Rust CLI for Claude Code. You define blueprints once — a name, a model, a persona, a role. aello run <name> places one in the current project as .claude-env-<name>/, a Claude Code config dir of its own, and launches Claude in it. Several agents can work in one repo without sharing config, and each one's commits are authored as the blueprint.",
   requires:
-    "Needs claude (Claude Code, logged in with a Claude plan), Python 3.9 or newer (python3; python on Windows) and git on PATH. Binaries for Linux x86_64, macOS (Apple silicon and Intel) and Windows x86_64; elsewhere, cargo install --git https://github.com/Trengambit/aello3. The line above is for sh (Linux, macOS, Git Bash): in PowerShell, use the two lines in the README, which download aello.exe and put it on PATH.",
+    "Needs Claude Code and a Claude plan, plus Python 3.9+ for the hooks (python3; python on Windows) and git for aello pull and the roles that sync. Without Python, aello run warns and launches with no hooks or guard. Prebuilt for Linux x86_64, Windows x86_64, and macOS arm64/x86_64 — the macOS binaries are built and not yet run by anyone. Elsewhere, build from source.",
+  installSh:
+    "curl -fsSL https://raw.githubusercontent.com/Trengambit/aello3/main/install.sh | sh",
+  installPs:
+    "curl.exe -fsSL --create-dirs -o $env:USERPROFILE\\.local\\bin\\aello.exe https://github.com/Trengambit/aello3/releases/latest/download/aello-x86_64-windows.exe\n[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + \";$env:USERPROFILE\\.local\\bin\", 'User')",
+  installCargo: "cargo install --git https://github.com/Trengambit/aello3",
   repo: "https://github.com/Trengambit/aello3",
+  issues: "https://github.com/Trengambit/aello3/issues",
+  releases: "https://github.com/Trengambit/aello3/releases",
+  guide: "https://github.com/Trengambit/aello3/blob/main/docs/guide.md",
+  reference: "https://github.com/Trengambit/aello3/blob/main/docs/reference.md",
+  skillsDoc: "https://github.com/Trengambit/aello3/blob/main/docs/skills.md",
+  troubleshooting: "https://github.com/Trengambit/aello3/blob/main/docs/troubleshooting.md",
+  homepage: "https://8thfloorhq.com",
+  sibling: "https://image.8thfloorhq.com",
+  license: "MIT OR Apache-2.0",
 };
 
 export type Feature = { title: string; body: string; since?: string };
@@ -29,39 +46,38 @@ export const groups: FeatureGroup[] = [
     features: [
       {
         title: "Blueprints",
-        body: "A name, a model (opus, sonnet, haiku, fable, default, or a full claude id), a persona (coder, none, custom, or a CLAUDE.md path), a role and an effort from low to max. add, list, edit and remove manage them; edit can rename a blueprint along with its env dir and mirror, or send the mirror to a private repo checkout, which then serves that blueprint in one project.",
+        body: "A name, a model (opus, sonnet, haiku, fable, default, or a claude-* id), a persona (coder, none, custom, or a CLAUDE.md path), a role and an effort from low to max. add, list, edit and remove manage them; edit can rename a blueprint along with its env dir and mirror, or send the mirror to a separate git checkout — usually a private repo — which then serves that blueprint in one project.",
       },
       {
         title: "aello run",
-        body: "Places the blueprint as .claude-env-<name>/ in the current directory and launches Claude in it. Resume the latest session or one by id, run a single headless prompt, or pass flags through to claude. With one blueprint the name is optional. A role that scaffolds a project is refused in your home folder unless its env is already there; a standalone blueprint may run there.",
+        body: "Places the blueprint as .claude-env-<name>/ in the current directory and launches Claude in it. Resume the latest session or one by id, run a single headless prompt with -p or --prompt, or pass flags through to claude. With one blueprint the name is optional. A role that scaffolds a project is refused in your home folder unless its env is already there; a standalone blueprint may run there.",
       },
       {
         title: "TUI",
-        body: "aello with no arguments: enter runs, r resumes from a session picker that shows what you and Claude last said in the highlighted session (pgup and pgdn scroll back through it), a adds, e edits, d deletes the blueprint (env dirs stay) and A archives, each after a y, F toggles all blueprints or the ones placed here, p pulls, L logs in, u updates and restarts into the new version, ? shows the docs, q or ctrl+c quits. A failed pull, archive, update, login or run waits for enter so its reason can be read. The header says when a newer release is out.",
+        body: "aello with no arguments opens the TUI in a terminal: enter runs, r resumes from a session picker with the last messages under each session, a adds, e edits, d deletes the blueprint (env dirs stay) and A archives; d and A ask for y. F toggles all blueprints or the ones placed here, p pulls, L logs in, u updates and restarts into the new version, ? shows the docs, q or ctrl+c quits. A failed action waits for enter so its reason can be read. The header says when a newer release is out.",
       },
       {
         title: "Shared login",
-        body: "aello init logs in, asks the plan and creates a first blueprint, re-asking a bad answer instead of failing at the end. aello login runs claude setup-token and stores the token owner-only; a pasted line that is not a token is refused. aello plan tells Claude Code which plan the token is on (pro, max, ultra, team or enterprise). aello config shows config.toml with the token hidden and sets a key, so no session has to open the file.",
+        body: "aello init asks for a login when no token is saved, then the plan, then a first blueprint if there are none. aello login runs claude setup-token and stores the token — owner-only on Unix; a pasted line that is not a token is refused. aello plan tells Claude Code which plan the token is on (pro, max, ultra, team or enterprise). aello config shows config.toml with the token hidden and sets a key, so no session has to open the file.",
       },
       {
         title: "Compatible with 0.2",
-        body: "Same env dir name, .aello.toml, config keys, hook names, mirror layout and contextdb layout. A real 0.2 settings.json migrates in place. User keys, persona and memory are never clobbered; unparseable files are left alone.",
+        body: "Same env dir name, .aello.toml, config keys, hook names, mirror layout and contextdb layout. A real 0.2 settings.json migrates in place. Your edits, persona and user keys are kept; unedited seed notes are brought up to date, and retired 0.2 hooks are removed.",
       },
     ],
   },
   {
     slug: "env",
     title: "What every env gets",
-    lead: "Rewritten on every run, so a change reaches every env on its next launch.",
+    lead: "Reconciled on every run, so a change reaches every env on its next launch.",
     features: [
       {
-        title: "settings.json reconciled",
-        body: "Bypass permissions in a new file, the blueprint's model and effort, a 5-day cleanup of Claude Code's own transcripts, the co-author trailer off and the aello status line. Only aello's own hook groups are replaced; retired 0.2 hooks are removed.",
+        title: "Its own settings.json",
+        body: "The blueprint's model and effort, a 5-day cleanup default when unset or left at an old aello value, the co-author trailer off when absent, the aello status line unless you set your own, and the seven hook groups. Only aello's own hook groups are replaced; yours are kept. A new file is created with permissions bypassed.",
       },
       {
         title: "Trust boundary",
-        body: "Every env runs Claude Code with permissions bypassed, and a repo's claude-internal/ mirror, inbox notes and resume notes become instructions to that agent: pull and run only in repos you trust. aello refuses an env dir the repo has committed, never writes or prunes through a symlink in the project (the mirror, the resume note, an inbox, .gitignore, .gitattributes, a git hook, .github), never reads a mirror through one, and never reads a persona path a pulled mirror names.",
-        since: "0.3.36",
+        body: "aello creates each env with permissions bypassed, and a repo's claude-internal/ mirror, inbox notes and resume notes become instructions to that agent: pull and run only in repos you trust. aello refuses an env dir the repo has committed, refuses symlinks at the places it writes — the mirror, root notes, inboxes, scaffold and hooks — and never reads through a symlinked mirror. A guard against accidents, not a security boundary.",
       },
       {
         title: "Persona",
@@ -69,7 +85,7 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Seeded memory",
-        body: "A working-style note and a review-style note, only when the env has no memory yet. A working-style or review-style note the env never edited is brought up to date when the seed changes.",
+        body: "A working-style note and a review-style note, only when the env has no memory yet. A working-style or review-style note the env never edited is brought up to date when the seed changes; your edits stay.",
       },
       {
         title: "A moved project",
@@ -78,20 +94,19 @@ export const groups: FeatureGroup[] = [
       },
       {
         title: "Seven hooks",
-        body: "Session start, per-prompt response rules, plan mode denied, a guard on dangerous git commands, hand edits and opening aello's config.toml by its path, a handoff checker, a tmux bell when a pane waits for you, and a session-end archive to contextdb.",
+        body: "Seven hook scripts over six events: session start, per-prompt response rules, plan mode denied, a guard on dangerous git commands and hand edits, a handoff checker, a tmux bell when a pane waits for you, and a session-end archive to contextdb.",
       },
       {
         title: "Skills",
-        body: "/sync, /handoff, /note and /note-read; a standalone env gets the last three. An .aello-keep file protects your own version of a skill; .aello-nomirror keeps one out of the mirror. A skill of your own, in its own folder, is mirrored and reaches your other desks like a memory note. sync, handoff and note-read run on Opus at high effort and the session model returns on the next prompt.",
-        since: "0.3.17",
+        body: "Four skills: /sync, /handoff, /note and /note-read; a standalone env gets the last three. An .aello-keep file protects your own version of a skill; .aello-nomirror keeps one out of the mirror. A skill of your own, in its own folder, is mirrored and reaches your other desks like a memory note. sync, handoff and note-read run on Opus at high effort and the session model returns on the next prompt.",
       },
       {
         title: "Launch environment",
-        body: "CLAUDE_CONFIG_DIR, the shared OAuth token, subscription type and rate-limit tier from the plan, idle compaction from 100k tokens, and AELLO_CONTEXTDB for the archive.",
+        body: "CLAUDE_CONFIG_DIR, the shared OAuth token when set, subscription type and rate-limit tier from the plan, idle compaction from 100k tokens, and AELLO_CONTEXTDB for the archive. Your shell's ANTHROPIC_API_KEY and login variables are not passed on. GIT_AUTHOR and GIT_COMMITTER become the blueprint name and <name>@aello.local.",
       },
       {
         title: "Status line",
-        body: "Model, effort, context percent, the plan limits with reset times (7-day, and 5-hour where the plan has one; verified Ultra does not), amber at 70 and red at 90 percent, a window whose reset has passed left out, and a cache-cold warning.",
+        body: "Model, effort, context percent, and the plan limits with reset times — 7d, and 5h where the plan reports one — amber at 70 and red at 90 percent. A window whose reset has passed is left out, and a cache-cold warning appears when the next prompt would re-send everything at full price. Your own statusLine is kept.",
       },
     ],
   },
@@ -102,39 +117,39 @@ export const groups: FeatureGroup[] = [
     features: [
       {
         title: "Four roles",
-        body: "Maintainer owns the docs and GitHub. Contributor logs its change and commits, pushing when the project has an origin. Local is a maintainer without a remote. Standalone has no sync and no mirror, and scaffolds only the .gitignore lines.",
+        body: "Maintainer owns the docs and GitHub. Contributor logs its change and commits, pushing when the project has an origin. Local keeps docs and commits without a remote. Standalone has no sync and no mirror, and scaffolds only the .gitignore lines. The role decides what a run scaffolds and what /sync may do.",
         since: "0.3.15",
       },
       {
-        title: "Scaffold",
-        body: "Written only when absent: .gitignore lines, CHANGELOG, README, CLAUDE.md, docs/, VERSION, .gitattributes, the version and CI workflows, a renovate config whose weekly minor and patch PR merges itself once CI passes, a pre-commit hook that refuses provider keys and tokens (AWS, GitHub, Google, Stripe, Slack, Anthropic, OpenRouter and OpenAI forms), private keys (also one inside a JSON string, as a service-account file holds it), SSH key files, key and certificate bundles, credential files (.netrc, .pgpass, .htpasswd), a port-knock sequence, and the env files .env, .env.production, .env.prod and any .env*.local, and a pre-push hook that refuses a push to a public repo while the tree holds private IPs, email addresses, home paths, credentials or keys (the accounts stock containers and CI images run as, such as /home/node, pass; it is a backstop for the common forms, not a secret scanner); both upgraded in place when aello ships a newer one. core.hooksPath is set only when that turns no other hooks off: no hooks of your own in .git/hooks (samples are fine), no hooks path already set, and only aello's hooks in .githooks; otherwise aello says how to turn them on, on the run that writes a hook and on an env's first run in a clone. In a subfolder of a git repo it writes no .github/ and seeds no git hooks, and names the repo root.",
+        title: "Scaffold, by role",
+        body: "Written only at a repo root, and only as far as the role allows. Missing files are created; .gitignore lines are appended, the .gitattributes hook line ensured, and aello's own pre-commit/pre-push hooks upgraded in place when an older aello wrote them. A maintainer gets README, CLAUDE.md, docs/, CHANGELOG, VERSION, workflows and renovate.json; a contributor gets CHANGELOG (plus VERSION, workflows and renovate only with an origin); standalone gets only the .gitignore lines. The pre-commit hook refuses key material; pre-push refuses a public push carrying private IPs, email addresses, home paths or credentials. Renovate does nothing until its GitHub App is installed. core.hooksPath is set only when that turns no other hooks off.",
       },
       {
         title: "/sync",
-        body: "Memory, docs checked against the project itself, aello mirror, a sensitive-content read of everything staged, a repo visibility check, explicit-path staging, a commit with an Env: trailer, rebase, push, deploy per ## Deploy and a seven-line report. The maintainer's first sync creates the GitHub repo private when there is no origin and finishes in one run.",
+        body: "The maintainer's nine steps: preflight, memory, docs, aello mirror, a sensitive-content read (and a repo-visibility check where there is an origin), explicit-path staging, commit with an Env: trailer, rebase, push, deploy per ## Deploy, and a seven-line report. A maintainer's first sync creates a private GitHub repo when there is no origin and finishes in one run. Contributor checks only CHANGELOG and does not deploy; local does the maintainer's list without fetch, pull or push; standalone has no /sync. A public repo holding the mirror stops the sync — use --mirror-dir.",
         since: "0.3.17",
       },
       {
         title: "Mirror",
-        body: "claude-internal/<name>/ holds skills (aello's four as this desk writes them, your own merged), memory and commands (merged, so another desk's notes survive, and a deletion takes deleting on each desk), persona, handoff note and blueprint.toml, which a launch writes only when it is missing and /sync keeps current. A launch and /sync both take what another desk changed before they write. The resume note crosses desks once: the one this desk wrote goes when another desk consumed it, which is read from the mirror's git history, so switching branches never costs the note here. A fresh clone seeds the env from it; aello pull pulls, creates the blueprints the mirrors describe and places them; aello restore adopts a pulled mirror into an existing env and takes the mirror's name casing.",
+        body: "claude-internal/<name>/ holds skills, memory, commands, persona.CLAUDE.md, handoff.md and blueprint.toml. Memory, commands and your own skills are unions: a note another desk added survives, and a deletion takes deleting on each desk. A launch and /sync both take what another desk changed before they write. A launch writes blueprint.toml only when missing; /sync keeps it current. aello pull creates the blueprints the mirrors describe and places them; aello restore adopts a pulled mirror into an existing env, takes the mirror's name casing, and keeps a differing persona while printing how to take the mirror's.",
       },
       {
         title: "Notes between envs",
-        body: "aello note <Env> appends to each target's inbox at that env's project root, resolving names case-insensitively through the placement registry or a home search, never overwriting. A route that fails is an error that names what already arrived; one that exits 0 counts as delivered, read or not. Inside a session, a target placed in the session's own project gets the note there; otherwise an env placed in several projects needs --project, and the error lists them. aello note <Env>@<machine> sends it along the route config.toml names for that machine (set with aello config machines.<m>.note: a command such as ssh, the note on its stdin), signed <env>@<this machine>; every env's /note skill lists the machines it can reach. --take moves the inbox aside for /note-read. Every delivery is logged in <config dir>/notes.jsonl.",
+        body: "aello note <Env> appends to each target's inbox at that env's project root, resolving names case-insensitively through the placement registry or a home search, never overwriting. Inside a session, a target placed in the session's own project gets the note there; otherwise an env placed in several projects needs --project, and the error lists them. aello note <Env>@<machine> sends it along the route config.toml names for that machine (set with aello config machine <name> first); the route gets the note on stdin and exits 0 when it accepts it — accepted is not the same as read. --take moves the inbox aside for /note-read. Local inbox deliveries are logged in <config dir>/notes.jsonl; routed notes are not.",
         since: "0.3.19",
       },
       {
         title: "Handoff",
-        body: "/handoff writes <name>.HANDOFF.md capped at 400 words. The next fresh session gets it at boot and the file is removed.",
+        body: "/handoff writes <name>.HANDOFF.md; the skill asks for at most 400 words and a hook flags overruns. The next fresh interactive session gets it at boot and the file is removed; a resumed or compacted session keeps it, and a headless -p or --prompt run leaves it for the next interactive start.",
       },
       {
         title: "Session archive",
-        body: "Every session's transcript is archived to contextdb when it ends. aello search <text> finds what any past session of any env said, newest first, with who said it and the transcript's path; aello prune <days> deletes archived sessions older than that, after showing how much it is.",
+        body: "When the SessionEnd hook runs (Python 3.9+), it archives the transcript and any subagent transcripts to contextdb. aello search <text> reads those archived transcripts, newest first, with who said it and the transcript's path; subagents are archived but not searched. aello prune <days> deletes archived sessions older than that, after showing how much it is. Claude Code's own live transcripts stay.",
         since: "0.3.30",
       },
       {
         title: "Self-maintenance",
-        body: "aello update installs the newest release verified against SHA256SUMS, with no login and, without --force, never an older one than it runs; aello run and the TUI header say when a newer one is out, asking GitHub at most once a day. aello docs prints the bundled guide, reference, skills and troubleshooting pages, aello completions covers five shells. Every push to aello's main releases a new version.",
+        body: "aello update installs the newest release, verified against the release's SHA256SUMS (integrity, not a signature), and without --force never an older one than it runs. It needs GitHub and a writable install dir. Interactive run and the TUI header say when a newer one is out, asking at most once a day; a -p run does not. aello docs prints the bundled guide, reference, skills and troubleshooting pages, and aello completions covers five shells. Every push to main that passes the tests bumps the patch and publishes a new release.",
       },
     ],
   },
@@ -174,11 +189,11 @@ export const commands: Command[] = [
   {
     name: "run",
     summary: "Place a blueprint in the current directory and launch Claude. Refused in your home folder for a role that scaffolds, unless its env is already there.",
-    usage: "aello run [name] [--resume [id]] [-p PROMPT] [-- <claude args>]",
+    usage: "aello run [name] [--resume [id]] [-p|--prompt PROMPT] [-- <claude args>]",
   },
   {
     name: "init",
-    summary: "First-run setup: login, plan, then a first blueprint.",
+    summary: "First-run setup: login when no token is saved, the plan, then a first blueprint.",
     usage: "aello init",
   },
   {
@@ -248,7 +263,7 @@ export const commands: Command[] = [
   },
   {
     name: "statusline",
-    summary: "The in-session status line, run by Claude Code.",
+    summary: "The in-session status line, run by Claude Code. Hidden from aello --help.",
     usage: "aello statusline",
   },
 ];
@@ -274,15 +289,15 @@ export const roles: Role[] = [
     name: "contributor",
     owns: "its own CHANGELOG entry",
     scaffolds:
-      "CHANGELOG.md, .githooks/pre-commit and pre-push, and the GitHub files only when the project has an origin",
-    sync: "memory, CHANGELOG, mirror, sensitive-content check, commit, push",
+      "CHANGELOG.md, .gitattributes, .githooks/pre-commit and pre-push, and the GitHub files only when the project has an origin",
+    sync: "memory, CHANGELOG, mirror, sensitive-content check, commit, push; no deploy",
     pushes: "with an origin; without one it commits and reports local only",
   },
   {
     name: "local",
     owns: "CLAUDE.md, README, CHANGELOG, docs/; no remote",
     scaffolds:
-      "CHANGELOG.md, CLAUDE.md, README.md, docs/, and .gitattributes, .githooks/pre-commit and pre-push when there is a .git",
+      "CHANGELOG.md, CLAUDE.md, README.md, docs/, and .gitattributes and aello's git hooks when there is a .git",
     sync: "the maintainer's list without fetch, pull or push; the commit is skipped without a .git",
     pushes: "never",
   },
@@ -297,6 +312,8 @@ export const roles: Role[] = [
 
 export type Step = { title: string; body: string };
 
+// The maintainer's nine steps. Contributor, local and standalone differ; the
+// intro on the Roles page says how.
 export const syncSteps: Step[] = [
   {
     title: "Preflight",
@@ -312,11 +329,11 @@ export const syncSteps: Step[] = [
   },
   {
     title: "Mirror",
-    body: "aello mirror copies skills, commands, memory, persona and the resume note into claude-internal/<name>/ or the private mirror repo.",
+    body: "aello mirror adopts what another desk changed, then copies skills, commands, memory, persona and the resume note into claude-internal/<name>/ or the private mirror repo.",
   },
   {
     title: "Sensitive-content check",
-    body: "Read everything about to be staged, mirror included. Keys, tokens, passwords, logins, account names, email addresses and links to private resources stop the sync. With an origin, gh repo view confirms the repo is private before the mirror is staged.",
+    body: "Read everything about to be staged, mirror included. Keys, tokens, passwords, logins, account names, email addresses and links to private resources stop the sync. With an origin, gh repo view confirms the repo is private before the mirror is staged; a public repo stops the sync.",
   },
   {
     title: "Stage by explicit path",
@@ -343,7 +360,7 @@ export const hooks: Hook[] = [
     event: "SessionStart",
     matcher: "",
     script: "session-start.py",
-    does: "Tells the session it runs under aello, delivers the handoff note on a fresh start and consumes the file, and, when notes wait in the inbox, has the session read and finish them in its first reply.",
+    does: "Tells the session it runs under aello, delivers a handoff note on a fresh interactive start and consumes the file, and, when notes wait in the inbox, has the session read and finish them in its first reply. A resumed or compacted session keeps the note; a headless run leaves it for the next interactive start.",
   },
   {
     event: "UserPromptSubmit",
@@ -367,7 +384,7 @@ export const hooks: Hook[] = [
     event: "PostToolUse",
     matcher: "Write|Edit",
     script: "handoff-check.py",
-    does: "Checks a just-written HANDOFF.md for the 400-word cap and the required sections, and tells the model what to fix before it replies.",
+    does: "Checks a just-written HANDOFF.md for the 400-word cap, the required sections and commit-sha-like strings, and tells the model what to fix before it replies.",
   },
   {
     event: "Notification",
@@ -396,7 +413,7 @@ export const skills: Skill[] = [
     name: "/handoff",
     who: "you",
     model: "Opus, high effort",
-    does: "Writes <name>.HANDOFF.md, a resume note capped at 400 words. The next session gets it at boot.",
+    does: "Writes <name>.HANDOFF.md, a resume note asking for at most 400 words. The next fresh interactive session gets it at boot.",
   },
   {
     name: "/note <Env> [brief]",
@@ -417,28 +434,112 @@ export const statusLine = {
     "Opus 5.5 · high · ctx 16% · 5h 38% (4h12m) · 7d 41% (3d12h)",
   ],
   legend: [
-    "Model, effort, context used, the plan limits with time to reset: 7d, and 5h where the plan has one (verified Ultra has none). Amber at 70 percent, red at 90. A window whose reset time has passed is left out.",
+    "Model, effort, context used, and the plan limits with time to reset: 7d, and 5h where the plan reports one. Amber at 70 percent, red at 90. A window whose reset time has passed is left out.",
     "cache cold means the next prompt re-sends the whole context at full price.",
   ],
 };
 
 export const envSettings: string[] = [
-  "permissions.defaultMode = bypassPermissions and skipDangerousModePermissionPrompt = true (new file only)",
+  "permissions.defaultMode = bypassPermissions and skipDangerousModePermissionPrompt = true when the file is new",
   "model and effortLevel from the blueprint",
-  "cleanupPeriodDays = 5",
-  "includeCoAuthoredBy = false",
-  "statusLine runs aello statusline",
+  "cleanupPeriodDays = 5 when unset or at an old aello default; your value is kept",
+  "includeCoAuthoredBy = false when absent",
+  "statusLine runs aello statusline unless you set your own; its other keys are kept",
   "only aello's own hook groups are replaced; yours are kept",
   "CLAUDE_CONFIG_DIR points at the env dir",
   "CLAUDE_CODE_OAUTH_TOKEN from the shared login",
-  "ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and any login or plan variable from your shell are not passed on",
+  "ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and login or plan variables from your shell are not passed on",
   "GIT_AUTHOR and GIT_COMMITTER name and email = <name> and <name>@aello.local",
   "CLAUDE_CODE_SUBSCRIPTION_TYPE and RATE_LIMIT_TIER from the plan, with a shared login",
-  "claude runs with --thinking-display summarized; the env's .claude.json is marked as onboarded",
-  "AELLO_HEADLESS = 1 on a -p run, so the resume note and the report of what came from the mirror wait for the next interactive start",
+  "claude runs with --thinking-display summarized; .claude.json is marked onboarded when a shared token exists",
+  "AELLO_HEADLESS = 1 on a headless run (including claude's -p/--print after --), so the resume note and mirror report wait for the next interactive start",
   "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS = 100000",
   "AELLO_CONTEXTDB for the session archive",
-  "yours to set: AELLO_CONFIG_DIR (where config.toml lives), AELLO_ARCHIVE_DIR (where aello archive puts an env), AELLO_BIN_DIR (where install.sh puts the binary) and the contextdb key in config.toml (where transcripts are archived)",
+  "yours to set: AELLO_CONFIG_DIR (where config.toml lives), AELLO_ARCHIVE_DIR (where aello archive puts an env), AELLO_BIN_DIR (where install.sh puts the binary) and the contextdb key in config.toml",
+];
+
+// The same launch settings, grouped the way a reader looks for them.
+export const envSettingGroups: { label: string; items: string[] }[] = [
+  {
+    label: "Permissions",
+    items: [
+      "permissions.defaultMode = bypassPermissions and skipDangerousModePermissionPrompt = true when the file is new. An existing settings.json keeps whatever you set.",
+      "Plan mode is denied by a hook; the guard's refusals are listed in the hooks table below.",
+    ],
+  },
+  {
+    label: "Model and effort",
+    items: [
+      "model and effortLevel from the blueprint.",
+      "includeCoAuthoredBy = false when absent.",
+      "your other keys and your own hook groups are kept; only aello's own hook groups are replaced.",
+    ],
+  },
+  {
+    label: "Login",
+    items: [
+      "CLAUDE_CONFIG_DIR points at the env dir.",
+      "CLAUDE_CODE_OAUTH_TOKEN from the shared login, when one is saved.",
+      "CLAUDE_CODE_SUBSCRIPTION_TYPE and CLAUDE_CODE_RATE_LIMIT_TIER from the plan.",
+      "ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and login or plan variables from your shell are not passed on.",
+    ],
+  },
+  {
+    label: "Git identity",
+    items: [
+      "GIT_AUTHOR and GIT_COMMITTER name and email = <name> and <name>@aello.local, so each commit is authored as the blueprint.",
+    ],
+  },
+  {
+    label: "Session",
+    items: [
+      "cleanupPeriodDays = 5 when unset or left at an old aello default; your value is kept.",
+      "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS = 100000.",
+      "claude runs with --thinking-display summarized.",
+      ".claude.json is marked onboarded only when a shared token exists.",
+      "AELLO_HEADLESS = 1 on a headless run (including claude's -p/--print after --), so the resume note and mirror report wait for the next interactive start.",
+      "statusLine runs aello statusline unless you set your own; its other keys are kept.",
+    ],
+  },
+  {
+    label: "Archive",
+    items: ["AELLO_CONTEXTDB points the SessionEnd hook at the session archive."],
+  },
+  {
+    label: "Yours to set",
+    items: [
+      "AELLO_CONFIG_DIR — where config.toml lives.",
+      "AELLO_ARCHIVE_DIR — where aello archive puts an env.",
+      "AELLO_BIN_DIR — where install.sh puts the binary.",
+      "contextdb in config.toml — another archive location.",
+    ],
+  },
+];
+
+// A selected view: the files a reader meets first. It is not the whole env.
+export const envDir: { path: string; note?: string }[] = [
+  { path: ".claude-env-coder/" },
+  { path: "  settings.json", note: "reconciled; your keys are kept" },
+  { path: "  .aello.toml", note: "this env's project record" },
+  { path: "  CLAUDE.md", note: "the persona, written once" },
+  { path: "  persona.gen", note: "which persona generation it holds" },
+  { path: "  .claude.json", note: "Claude Code's state for this env" },
+  { path: "  hooks/", note: `${hooks.length} hook scripts` },
+  { path: "  skills/", note: skills.map((s) => s.name.split(" ")[0].slice(1)).join("  ") },
+  { path: "  commands/", note: "your own slash commands, mirrored" },
+  { path: "  projects/<project>/memory/", note: "seeded once, then the env's own" },
+  { path: "  inbox/", note: "notes moved aside by /note-read" },
+];
+
+export const projectRoot: { path: string; note?: string }[] = [
+  { path: ".gitignore", note: ".claude-env-*  *.HANDOFF.md  *.NOTE.md" },
+  { path: "coder.HANDOFF.md", note: "the resume note, until the next fresh run" },
+  { path: "coder.NOTE.md", note: "notes waiting for coder" },
+  { path: "claude-internal/coder/", note: "the tracked mirror /sync writes" },
+  { path: "  blueprint.toml", note: "name, model, effort, role, persona kind" },
+  { path: "  persona.CLAUDE.md" },
+  { path: "  handoff.md" },
+  { path: "  memory/  commands/  skills/" },
 ];
 
 // The commands page prints `commands` in source order under these group labels.
@@ -451,14 +552,6 @@ export const commandGroups: { label: string; commands: string[] }[] = [
   { label: "aello itself", commands: ["docs", "update", "completions", "statusline"] },
 ];
 
-// The inside page lists an env dir as `ls` output, with a note beside each entry.
-export const envDir: { path: string; note?: string }[] = [
-  { path: ".claude-env-coder/" },
-  { path: "  settings.json", note: "reconciled; your keys are kept" },
-  { path: "  CLAUDE.md", note: "the persona, written once" },
-  { path: "  hooks/", note: `${hooks.length} hooks` },
-  { path: "  skills/", note: skills.map((s) => s.name.split(" ")[0].slice(1)).join("  ") },
-  { path: "  projects/<project>/memory/", note: "seeded once, then the env's own" },
-  { path: "  inbox/", note: "notes moved aside by /note-read" },
-  { path: "claude-internal/coder/", note: "the tracked mirror /sync writes" },
-];
+export const groupCount = {
+  blueprints: commandGroups.find((g) => g.label === "blueprints")?.commands.length ?? 0,
+};

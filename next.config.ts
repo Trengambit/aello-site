@@ -11,14 +11,6 @@ const nextConfig: NextConfig = {
   // The site is served from the root of its own domain, so BASE_PATH stays
   // unset; set it only to preview the export under a sub-path.
   basePath: process.env.BASE_PATH || "",
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;

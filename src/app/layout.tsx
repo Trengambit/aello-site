@@ -1,46 +1,63 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { SiteFooter, SiteNav } from "@/components/site-nav";
-import { site } from "@/content/aello";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { pageMetadata } from "@/lib/seo";
+import "./tokens.css";
 import "./globals.css";
+import "./home.css";
+import "./docs.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  weight: ["400", "500"],
+const inter = Inter({
   subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  weight: ["400", "500", "600"],
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: { default: site.name, template: `%s | ${site.name}` },
-  description: site.tagline,
+  metadataBase: new URL("https://aello.8thfloorhq.com"),
+  applicationName: "aello",
+  ...pageMetadata({
+    title: "aello — One repo. Many rooms.",
+    description:
+      "aello is a Rust CLI for Claude Code: define a blueprint once and give every agent its own settings, hooks, memory, status line and room in the same repo. Early release (0.3). Open source, MIT OR Apache-2.0.",
+    path: "/",
+    ogTitle: "aello — One repo. Many rooms.",
+  }),
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
-// Applies the saved or system theme before first paint, so there is no flash.
-const themeScript = `(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`;
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0A0A0A",
+  colorScheme: "dark",
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {/* The reveal rows are prerendered transparent; without JS nothing would ever show them. */}
-        <noscript>
-          <style>{"[style*='opacity:0']{opacity:1!important}"}</style>
-        </noscript>
-      </head>
-      <body className="flex min-h-full flex-col bg-background font-sans text-base/[1.6] text-foreground">
-        <SiteNav />
-        <main className="mx-auto w-full max-w-site flex-1 px-4 pb-16 md:px-8 md:pb-24">{children}</main>
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
+      <body id="top">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="site-main">
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>

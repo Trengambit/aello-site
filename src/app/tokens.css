@@ -1,0 +1,69 @@
+/* aello · brand tokens, shared with the 8thFloorHQ family.
+   Black is the canvas; orange is the one event. Dark only, by design. */
+:root {
+  color-scheme: dark;
+
+  /* brand primitives */
+  --brand-black: #0a0a0a;
+  --brand-white: #f7f8f8;
+  --brand-orange: #ff6a00;
+  --brand-orange-300: #ff9958;
+  --brand-orange-100: #ffeac6;
+  --brand-grey-400: #8a8f98;
+  --brand-grey-200: #d0d6e0;
+
+  /* surfaces and ink */
+  --bg-canvas: var(--brand-black);
+  --bg-raised: #111213;
+  --bg-raised-2: #151617;
+  --bg-inset: #08090a;
+  --bg-sheet: #0d0e0f;
+  --fg-primary: var(--brand-white);
+  --fg-secondary: var(--brand-grey-200);
+  --fg-muted: var(--brand-grey-400);
+
+  /* the single accent */
+  --accent: var(--brand-orange);
+  --accent-hover: #ff8a3d;
+  --accent-soft: var(--brand-orange-300);
+  --accent-pale: var(--brand-orange-100);
+  --accent-wash: rgba(255, 106, 0, 0.1);
+  --accent-line: rgba(255, 106, 0, 0.38);
+  --accent-line-soft: rgba(255, 106, 0, 0.2);
+
+  /* semantic — only the status-line figure; always paired with words */
+  --status-warn: #ffb020;
+  --status-hot: #ff6b5e;
+
+  /* hairlines */
+  --line: rgba(247, 248, 248, 0.12);
+  --line-soft: rgba(247, 248, 248, 0.07);
+  --line-strong: rgba(247, 248, 248, 0.2);
+  --grid-line: rgba(247, 248, 248, 0.045);
+  --grid-line-warm: rgba(255, 106, 0, 0.075);
+
+  /* type */
+  --font-ui: var(--font-inter), "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* layout */
+  --max-page: 1360px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --header-h: 78px;
+  --section-y: clamp(84px, 10vw, 144px);
+  --radius-card: clamp(22px, 2.7vw, 32px);
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-ui: 180ms;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-h: 64px;
+  }
+}

@@ -1,39 +1,84 @@
-import type { Metadata } from "next";
 import { CommandList } from "@/components/command-list";
-import { site, version } from "@/content/aello";
+import { DocIndex, DocSection, FeatureRows, NextSheet, SheetHero } from "@/components/docs";
+import { commandGroups, commands, groups, version } from "@/content/aello";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Commands" };
+export const metadata = pageMetadata({
+  title: "Commands",
+  description:
+    "Every aello subcommand on one sheet: blueprints, run, login and config, notes and mirrors, the session archive, and aello itself.",
+  path: "/commands/",
+  ogTitle: "aello — Commands",
+});
 
-const h2 = "mt-10 mb-3 text-sm/5 font-semibold tracking-[0.04em]";
-const indent = "md:pl-18";
+const groupIds: Record<string, string> = {
+  blueprints: "blueprints",
+  run: "run",
+  "login and config": "login-and-config",
+  "across envs and desks": "envs-and-desks",
+  "session archive": "session-archive",
+  "aello itself": "aello-itself",
+};
 
-// A man page: header, NAME, SYNOPSIS, then the commands.
 export default function CommandsPage() {
-  const name = site.tagline.replace(/\.$/, "").replace(/^I/, "i");
   return (
     <>
-      <div className="flex justify-between gap-4 border-b py-4 font-mono text-[13px]/5 text-muted-foreground">
-        <span>AELLO(1)</span>
-        <span className="max-sm:hidden">aello {version}</span>
-        <span>AELLO(1)</span>
-      </div>
-      <h1 className="sr-only">Commands</h1>
-      <h2 className={h2}>NAME</h2>
-      <p className={`${indent} max-w-[68ch]`}>aello - {name}</p>
-      <h2 className={h2}>SYNOPSIS</h2>
-      <div className={`${indent} font-mono text-sm/[22px]`}>
-        <div>aello</div>
-        <div>
-          aello <span className="text-muted-foreground">&lt;command&gt; [options]</span>
+      <SheetHero
+        sheet="A-01"
+        name="Commands"
+        title="Every command."
+        lede={
+          <>
+            {commands.length} subcommands in {commandGroups.length} groups. <code>aello --help</code> shows 21;{" "}
+            <code>statusline</code> is hidden. With no arguments, <code>aello</code> opens the TUI; every
+            command prints its own help with <code>--help</code>.
+          </>
+        }
+        aside={
+          <div className="docs-stat">
+            <span className="micro">From aello {version}&rsquo;s own help</span>
+            <p>
+              <strong>{commands.length}</strong> subcommands
+              <br />
+              <strong>{commandGroups.length}</strong> groups
+              <br />
+              <strong>21</strong> shown in <code>aello --help</code>
+            </p>
+          </div>
+        }
+      />
+
+      <div className="shell docs-layout">
+        <DocIndex
+          items={[
+            ...commandGroups.map((group) => ({
+              id: groupIds[group.label],
+              label: group.label,
+            })),
+            { id: "blueprint-notes", label: "Blueprint notes", n: "07" },
+          ]}
+        />
+
+        <div className="docs-body">
+          <CommandList />
+
+          <DocSection
+            id="blueprint-notes"
+            n="07"
+            title="The shape of a blueprint."
+            note={
+              <>
+                The commands above are the surface. These are the five things a blueprint does once it
+                exists. <code>aello --help</code> lists {commands.length - 1} commands;{" "}
+                <code>statusline</code> is the hidden one.
+              </>
+            }
+          >
+            <FeatureRows features={groups[0].features} />
+          </DocSection>
+
+          <NextSheet code="A-02" label="Inside" title="Inside a room" href="/inside/" />
         </div>
-      </div>
-      <p className={`${indent} mt-3 max-w-[68ch]`}>
-        With no arguments aello opens the TUI. Every command below also prints its own help with{" "}
-        <code className="bg-muted px-[0.25em] text-[0.9em] whitespace-nowrap">--help</code>.
-      </p>
-      <h2 className={h2}>COMMANDS</h2>
-      <div className={indent}>
-        <CommandList />
       </div>
     </>
   );

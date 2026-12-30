@@ -2,7 +2,7 @@
 // help, hooks, skills and status line, and checked against the 0.3 source.
 // `version` is the released version: update it together with a release.
 
-export const version = "0.3.44";
+export const version = "0.3.45";
 
 export const site = {
   name: "aello",

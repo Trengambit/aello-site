@@ -99,7 +99,7 @@ export function SiteFooter() {
           <span>
             aello {version} · MIT OR Apache-2.0
           </span>
-          <span>Early release · permissions bypassed — use repos you trust.</span>
+          <span>Early release · new envs: permissions bypassed — use repos you trust.</span>
           <span>Room 01 / 8th floor</span>
         </div>
       </div>

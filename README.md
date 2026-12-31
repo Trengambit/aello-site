@@ -76,12 +76,14 @@ Session titles, notes and the TUI captures are demo data; the TUI plate is a rea
 ## The truth rules
 
 Only state what has been verified. The site says **early release (0.3)**, **config isolation,
-not a sandbox**, **aello creates each env with permissions bypassed**, **the guard is against
-accidents, not a security boundary**, **macOS binaries are built and not yet run by anyone**,
-and **MIT OR Apache-2.0**. It does not claim a count of users, stars, benchmarks or adoption, a
-roadmap, a team, a hosted service, or "free" in the sense of including Claude Code. aello is a
-Rust CLI for Claude Code only; it is not an agent framework or a sandbox. The homepage carries
-the caveats above the fold, in context and again in `Good to know` before the install block.
+not a sandbox**, **a new env starts with permissions bypassed (an existing settings.json keeps
+what you set)**, **the guard is against accidents, not a security boundary**, **macOS binaries
+are built and not yet run by anyone**, and **MIT OR Apache-2.0**. It also names the requirements:
+Claude Code and a Claude plan, Python 3.9+ for the hooks, git for repos and sync, and Git Bash
+on Windows. It does not claim a count of users, stars, benchmarks or adoption, a roadmap, a
+team, a hosted service, or "free" in the sense of including Claude Code. aello is a Rust CLI for
+Claude Code only; it is not an agent framework or a sandbox. The homepage carries the caveats
+above the fold, in context and again in `Good to know` before the install block.
 
 The [8thFloorHQ design system](https://8thfloorhq.com) is the family reference. Read
 [`DESIGN.md`](DESIGN.md) for the visual system and section architecture.

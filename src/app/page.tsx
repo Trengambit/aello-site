@@ -45,7 +45,10 @@ const structuredData = {
   url: "https://aello.8thfloorhq.com",
   codeRepository: site.repo,
   sameAs: [site.repo, site.homepage],
-  license: "https://github.com/Trengambit/aello3/blob/main/LICENSE-MIT",
+  license: [
+    "https://github.com/Trengambit/aello3/blob/main/LICENSE-MIT",
+    "https://github.com/Trengambit/aello3/blob/main/LICENSE-APACHE",
+  ],
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Linux, macOS, Windows",
   softwareVersion: version,
@@ -126,7 +129,7 @@ function RepoPlan() {
           <dt>Runs</dt>
           <dd>
             <a className="title-link" href="#good-to-know">
-              Permissions bypassed
+              Bypassed for new envs
             </a>
           </dd>
         </div>
@@ -996,7 +999,7 @@ export default function Home() {
             <p className="hero-tagline">Isolated Claude Code environments, like venvs for AI agents.</p>
             <p className="hero-lede">
               aello is a local Rust CLI for Claude Code. Define a blueprint once — a name, a model, a persona,
-              a role — then <code>aello run coder</code> places it in your repo as{" "}
+              a role and an effort — then <code>aello run coder</code> places it in your repo as{" "}
               <code>.claude-env-coder/</code>, with its own config, hooks, skills, memory and status line, and
               launches Claude Code inside it. A second agent gets its own room in the same repo.
             </p>

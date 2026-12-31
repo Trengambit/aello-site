@@ -52,7 +52,8 @@ export default function RolesPage() {
           <div className="docs-caution">
             <span className="micro">A role is not a permission level</span>
             <p>
-              aello creates each env with Claude Code permissions bypassed. Read{" "}
+              aello starts each new env with Claude Code permissions bypassed; an existing{" "}
+              <code>settings.json</code> keeps what you set. Read{" "}
               <Link className="text-link" href="/#good-to-know">what that means</Link> before you run it.
             </p>
           </div>

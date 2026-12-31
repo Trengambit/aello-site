@@ -10,7 +10,7 @@ export const site = {
   short:
     "aello gives each Claude Code agent its own config dir in your repo — its own settings, hooks, skills, memory and status line. Define a blueprint once and run it: several agents can work in one project without sharing a setup.",
   summary:
-    "aello is a Rust CLI for Claude Code. You define blueprints once — a name, a model, a persona, a role. aello run <name> places one in the current project as .claude-env-<name>/, a Claude Code config dir of its own, and launches Claude in it. Several agents can work in one repo without sharing config, and each one's commits are authored as the blueprint.",
+    "aello is a Rust CLI for Claude Code. You define blueprints once — a name, a model, a persona, a role and an effort. aello run <name> places one in the current project as .claude-env-<name>/, a Claude Code config dir of its own, and launches Claude in it. Several agents can work in one repo without sharing config, and each one's commits are authored as the blueprint.",
   requires:
     "Needs Claude Code and a Claude plan, plus Python 3.9+ for the hooks (python3; python on Windows). git is needed for aello pull and the roles that sync, and to run inside a git repo, where aello asks it whether the env dir is committed. On Windows, Git for Windows (Git Bash) is required too: Claude Code runs the hooks and status line through it; without it every hook fails silently. Without Python, aello run warns and launches with no hooks or guard. Prebuilt for Linux x86_64, Windows x86_64, and macOS arm64/x86_64 — the macOS binaries are built and not yet run by anyone. Elsewhere, build from source.",
   installSh:
@@ -113,7 +113,7 @@ export const groups: FeatureGroup[] = [
   {
     slug: "fleet",
     title: "Roles, sync, mirror and the fleet",
-    lead: "How several envs, and several desks, work on the same repo without stepping on each other.",
+    lead: "How roles, sync and the mirror carry work between envs and desks.",
     features: [
       {
         title: "Four roles",

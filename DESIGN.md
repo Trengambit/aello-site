@@ -24,9 +24,11 @@ diagram and anchor maps to one of them. "The loop" both index and explains the p
 - One loud orange field: the Handoff band, with black text only (6.9:1 on the orange). The hero
   orange line, the wordmark, active details, buttons and closing mark are the rest of the budget.
 - Say only what is true. aello is an **early release (0.3)**, needs **Claude Code + a Claude
-  plan**, and **creates each env with permissions bypassed — config isolation, not a sandbox**.
-  The macOS binaries are built and not yet run by anyone. Licence is **MIT OR Apache-2.0**.
-  No invented numbers, testimonials, roadmap or team.
+  plan, Python 3.9+ for the hooks, git for repos and sync, and Git Bash on Windows**, and
+  **starts each new env with Claude Code permissions bypassed (an existing settings.json keeps
+  what you set) — config isolation, not a sandbox**. The macOS binaries are built and not yet run
+  by anyone. Licence is **MIT OR Apache-2.0**. No invented numbers, testimonials, roadmap or
+  team.
 
 ## Visual system
 
@@ -77,7 +79,7 @@ loop, inventory, note, ledger and role plates is real HTML/SVG text, not an imag
 | 10 | `#next-desk` | Another desk. Same room. | Three-node route: this desk → the repo → next desk, with `git clone` / `aello pull` / `aello run`; `restore` and routed notes in the body. |
 | 11 | `#tui` | No arguments. The TUI. | The real capture in a plate, caption with version/date/demo config, pan frame under 700px, and the key legend as text. |
 | 12 | `#more` | The rest of the room. | Six index cards: archive & search, personas, updates/docs/completions, four roles, 0.2 compatibility, every command. |
-| 13 | `#good-to-know` | A room is not a vault. | The truth gate before install: early release, permissions bypassed, repos become instructions, isolated means config. 5/7 raised band. |
+| 13 | `#good-to-know` | A room is not a vault. | The truth gate before install: early release, new-env permissions bypassed, repos become instructions, isolated means config. 5/7 raised band. |
 | 14 | `#install` | Bring it into the repo. | Needs/Prebuilt/Status/Licence ledger beside sh, PowerShell and source install plates with 44px Copy buttons; next steps; guide/source/releases. |
 | 15 | `#start` | Start with one room. | Closing CTA, source/issues/loop links, and the orange ∞ with "the loop closes". |
 | 16 | — | Footer | Brand, tagline, family links, three link columns (The loop / The set / Elsewhere) and the honest bottom line. |
